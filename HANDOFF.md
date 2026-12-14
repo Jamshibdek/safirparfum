@@ -150,7 +150,7 @@ Hammasi 414, 360 va 1280 px'da tekshirilgan, push qilingan va jonli saytda ishla
 
 ## 9. Keyingi qadamlar (taklif qilingan tartibda)
 
-> **2026-11-24 holati:** mijozga sayt kontenti (34 savol) va admin panel (30 savol) bo'yicha savollar berildi — **`docs/mijoz-savollari.md`** ni o'qing. Javoblar kelguncha namunaviy brend nomlariga tegilmaydi va admin panel qurilmaydi. Ish endi asosan bulut sessiyasida (claude.ai/code) olib boriladi: oddiy npm/git ishlatiladi, mahalliy yo'llar (3-bo'lim) u yerda yo'q.
+> **2026-11-24 holati:** mijozga sayt kontenti (34 savol) va admin panel (30 savol) bo'yicha savollar berildi — **`docs/mijoz-savollari.md`** ni o'qing. Javoblar kelguncha namunaviy brend nomlariga tegilmaydi va admin panel qurilmaydi. **2026-12-14:** mijozning 35 ta ovozli xabari matnga aylantirildi — talablar **`docs/mijoz-talablari.md`** da (do'kon + sotuv CRM: operatorlar, qayta qo'ng'iroq, pochta, nasiya, operator oyligi, naborlar). Tasdiqlanishi kutilmoqda. Ish endi asosan bulut sessiyasida (claude.ai/code) olib boriladi: oddiy npm/git ishlatiladi, mahalliy yo'llar (3-bo'lim) u yerda yo'q.
 
 1. Foydalanuvchi va mijoz yangi tartibni **iPhone'da ko'rib** fikr bildiradi. Tuzatishlar shu fikrga qarab qilinadi.
 2. Mijozdan **haqiqiy narxlar, notalar va tavsiflarni** olib, `REAL` ro'yxatiga kiritish, keyin `npm run data`.
