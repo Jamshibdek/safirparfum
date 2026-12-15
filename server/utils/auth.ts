@@ -6,7 +6,8 @@ export type StaffSession = { id: number; role: 'admin' | 'operator'; name: strin
 function secret() {
   const s = process.env.NUXT_SESSION_SECRET
   if (s && s.length >= 32) return s
-  if (import.meta.dev) return 'dev-only-session-secret-change-me-0123456789'
+  // Demo rejimda (haqiqiy baza yo'q) vaqtinchalik kalit; baza ulanganda env majburiy.
+  if (import.meta.dev || isDemo()) return 'dev-only-session-secret-change-me-0123456789'
   throw createError({ statusCode: 500, statusMessage: 'NUXT_SESSION_SECRET is not set' })
 }
 
