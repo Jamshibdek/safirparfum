@@ -8,17 +8,25 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "data": "node scripts/build-data.mjs"
+    "data": "node scripts/build-data.mjs",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node scripts/db-migrate.mjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@nuxtjs/i18n": "^9.1.1",
     "@pinia/nuxt": "^0.11.3",
+    "drizzle-orm": "^0.45.4",
     "nuxt": "^3.15.4",
     "pinia": "^3.0.4",
+    "postgres": "^4.3.0",
     "vue": "^3.5.13",
     "vue-router": "^4.5.0"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.31.11"
   }
 }
