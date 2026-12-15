@@ -29,12 +29,12 @@ export default defineEventHandler(async event => {
   if (!['bts', 'courier', 'store', 'branch'].includes(b.delivery)) throw createError({ statusCode: 400, statusMessage: 'delivery required' })
 
   // narx katalogdan; admin narxni qo'lda o'zgartira oladi (masalan, kelishilgan chegirma)
-  const items = b.items.map(l => {
-    const v = catalogVariant(l.slug, Number(l.ml))
+  const items = await Promise.all(b.items.map(async l => {
+    const v = await catalogVariant(l.slug, Number(l.ml))
     if (!v) throw createError({ statusCode: 400, statusMessage: `Unknown item ${l.slug} ${l.ml}` })
     const price = me.role === 'admin' && Number.isFinite(l.price) ? Math.max(0, Math.round(l.price!)) : v.size.price
     return { slug: v.product.slug, title: v.product.name, ml: v.size.ml, qty: Math.max(1, Math.floor(l.qty || 1)), price }
-  })
+  }))
   const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0)
   const discount = Math.min(subtotal, Math.max(0, Math.round(b.discount || 0)))
   const deliveryPrice = Math.max(0, Math.round(b.deliveryPrice || 0))

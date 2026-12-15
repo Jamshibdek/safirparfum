@@ -116,6 +116,18 @@ export async function seedDemo(db: DB) {
     await db.insert(schema.activities).values({ entity: 'lead', entityId: row.id, kind: 'created', data: { source: 'site' }, createdAt: ago(l.h) })
     if (l.op) await db.insert(schema.activities).values({ entity: 'lead', entityId: row.id, staffId: l.op.id, kind: l.status === 'rejected' ? 'reject' : l.status, data: { reason: l.reason ?? null, note: l.note ?? null }, createdAt: ago(Math.max(0, l.h - 1)) })
   }
+  // ---- katalog namunalari: naborlar va (o'chiq) aksiya ----
+  const vars = await db.select({ id: schema.productVariants.id, ml: schema.productVariants.ml, productId: schema.productVariants.productId, price: schema.productVariants.price })
+    .from(schema.productVariants).where(eq(schema.productVariants.active, true))
+  const firstIds = [...new Set(vars.map(v => v.productId))].slice(0, 3)
+  const fixed = firstIds.map(pid => vars.filter(v => v.productId === pid).sort((a, b) => a.ml - b.ml)[0]).filter(Boolean)
+  if (fixed.length === 3) {
+    const full = fixed.reduce((a, v) => a + v.price, 0)
+    const [b1] = await db.insert(schema.bundles).values({ slug: 'sovga-uchligi', name: { uz: "Sovg'a uchligi", ru: 'Подарочное трио' }, price: Math.round(full * 0.85 / 1000) * 1000, oldPrice: full }).returning({ id: schema.bundles.id })
+    await db.insert(schema.bundleItems).values(fixed.map(v => ({ bundleId: b1.id, variantId: v.id, qty: 1 })))
+  }
+  await db.insert(schema.bundles).values({ slug: 'istalgan-3-ta-30-ml', name: { uz: 'Istalgan 3 ta 30 ml', ru: 'Любые 3 по 30 мл' }, price: 790000, oldPrice: null, rule: { count: 3, ml: 30 } })
+  await db.insert(schema.promotions).values({ title: { uz: "Navro'z chegirmasi", ru: 'Скидка на Навруз' }, target: { kind: 'collection', slug: 'women' }, discountType: 'percent', discountValue: 15, startsAt: new Date('2027-03-15'), endsAt: new Date('2027-03-25T23:59:59'), active: false })
 }
 
 const eqId = (id: number) => eq(schema.orders.id, id)

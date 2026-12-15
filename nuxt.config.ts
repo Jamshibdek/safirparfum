@@ -49,9 +49,10 @@ export default defineNuxtConfig({
   vite: { server: { fs: { strict: false } } },
 
   nitro: {
+    // sahifalar oldindan yaratilmaydi: katalog bazadan o'qiladi (admin o'zgarishi darhol ko'rinadi)
     prerender: {
-      crawlLinks: true,
-      routes: ['/', '/shop', '/sitemap.xml'],
+      crawlLinks: false,
+      routes: ['/sitemap.xml'],
       failOnError: false
     }
   },

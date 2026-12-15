@@ -1,4 +1,5 @@
-import { and, eq, ne } from 'drizzle-orm'
+import { and, count, eq, ne } from 'drizzle-orm'
+import { shopSettings } from '../utils/catalog'
 
 // Saytdagi checkout [T16]. Narx va chegirma serverda qayta hisoblanadi (mijozdan kelgan narxga ishonilmaydi).
 // Buyurtma "new" holatida tushadi va unga lead ochiladi — operator qo'ng'iroq qilib tasdiqlaydi.
@@ -17,12 +18,12 @@ export default defineEventHandler(async event => {
   if (name.length < 2) throw createError({ statusCode: 400, statusMessage: 'Invalid name' })
   if (!Array.isArray(b.lines) || !b.lines.length || b.lines.length > 50) throw createError({ statusCode: 400, statusMessage: 'Empty cart' })
 
-  const items = b.lines.map(l => {
-    const v = catalogVariant(String(l.slug), Number(l.ml))
+  const items = await Promise.all(b.lines.map(async l => {
+    const v = await catalogVariant(String(l.slug), Number(l.ml))
     const qty = Math.min(20, Math.max(1, Math.floor(Number(l.qty) || 1)))
     if (!v) throw createError({ statusCode: 400, statusMessage: `Unknown item ${l.slug} ${l.ml}` })
     return { slug: v.product.slug, title: v.product.name, ml: v.size.ml, qty, price: v.size.price }
-  })
+  }))
   const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0)
   const delivery = b.method === 'pickup' ? 'store' : (b.city === 'Toshkent' ? 'courier' : 'bts')
   const db = await useDb()
@@ -30,13 +31,14 @@ export default defineEventHandler(async event => {
   // promokod: bitta raqamga bir marta [T9]
   let discount = 0
   let promoCode: string | null = null
-  const promo = b.promo ? shopSettings.promo.find(p => p.code === String(b.promo).trim().toUpperCase()) : null
-  if (promo && subtotal >= promo.min) {
+  const promo = b.promo ? await findPromoCode(db, String(b.promo)) : null
+  const usedTotal = promo?.maxUses ? (await db.select({ n: count() }).from(schema.orders).where(and(eq(schema.orders.promoCode, promo.code), ne(schema.orders.status, 'cancelled'))))[0].n : 0
+  if (promo && subtotal >= promo.minTotal && (!promo.maxUses || usedTotal < promo.maxUses)) {
     const used = await db.select({ id: schema.orders.id }).from(schema.orders)
       .innerJoin(schema.customers, eq(schema.customers.id, schema.orders.customerId))
       .where(and(eq(schema.customers.phone, phone), eq(schema.orders.promoCode, promo.code), ne(schema.orders.status, 'cancelled'))).limit(1)
     if (!used[0]) {
-      discount = promo.type === 'percent' ? Math.round(subtotal * promo.value / 100) : Math.min(subtotal, promo.value)
+      discount = promoDiscount(promo, subtotal)
       promoCode = promo.code
     }
   }

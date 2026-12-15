@@ -243,10 +243,6 @@ const settings = {
   tiktok: 'https://tiktok.com/@safirparfum',
   facebook: 'https://facebook.com/safirparfum',
   delivery: { tashkent: 30000, regions: 45000, freeFrom: 500000 },
-  promo: [
-    { code: 'SEFIR10', type: 'percent', value: 10, min: 0 },
-    { code: 'YANGI50', type: 'fixed', value: 50000, min: 500000 }
-  ],
   demoOtp: '1234'
 }
 

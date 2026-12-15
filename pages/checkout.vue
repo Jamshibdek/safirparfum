@@ -3,7 +3,7 @@
 // Baza ulanmagan bo'lsa (503), oldingidek faqat brauzerda saqlanadi.
 import { branches, settings, brandName, useL } from '~/lib/catalog'
 import { isValidPhone } from '~/utils/text'
-import { useCart } from '~/stores/shop'
+import { useCart, type PromoInfo } from '~/stores/shop'
 import { useOrders } from '~/stores/orders'
 
 const { t } = useI18n()
@@ -43,8 +43,13 @@ const shipping = computed(() => {
 })
 const total = computed(() => Math.max(0, cart.subtotal - cart.discount + shipping.value))
 
-function applyPromo() {
-  cart.promo = promoInput.value.trim()
+async function applyPromo() {
+  const code = promoInput.value.trim()
+  if (!code) return
+  try {
+    cart.promoData = await $fetch<PromoInfo>('/api/promo', { query: { code } })
+    cart.promo = cart.promoData.code
+  } catch { cart.promoData = null }
   const p = cart.promoInfo
   if (!p) { promoMsg.value = { ok: false, text: t('checkout.promoBad') }; cart.promo = ''; return }
   if (cart.subtotal < p.min) { promoMsg.value = { ok: false, text: t('checkout.promoMin', { sum: money(p.min) }) }; return }

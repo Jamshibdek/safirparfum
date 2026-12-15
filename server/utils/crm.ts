@@ -41,7 +41,7 @@ export async function setSetting(db: DB, key: keyof Settings, value: unknown) {
     .onConflictDoUpdate({ target: schema.settings.key, set: { value: value as any, updatedAt: new Date() } })
 }
 
-export async function logActivity(db: DB, a: { entity: 'lead' | 'order' | 'customer'; entityId: number; staffId?: number | null; kind: string; data?: Record<string, unknown> }) {
+export async function logActivity(db: DB, a: { entity: 'lead' | 'order' | 'customer' | 'product' | 'catalog'; entityId: number; staffId?: number | null; kind: string; data?: Record<string, unknown> }) {
   await db.insert(schema.activities).values({ ...a, staffId: a.staffId ?? null })
 }
 

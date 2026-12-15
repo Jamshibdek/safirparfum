@@ -91,7 +91,7 @@ Integratsiyalarning hech biri birinchi bosqichni to'xtatmaydi: to'lov va jo'natm
 |---|---|---|---|
 | 0 | Poydevor | Baza, xodimlar logini, rollar, `/admin` karkasi, Telegram bot | Admin kira oladi |
 | 1 | **CRM MVP** | Leadlar [T2–T4], buyurtmalar [T16], mijozlar bazasi [T8], operator ekrani, qayta qo'ng'iroq signali, saytdagi formalar va checkout bazaga ulanadi | Operatorlar haqiqiy ish boshlaydi |
-| 2 | Katalog boshqaruvi | Atirlar, 10–100 ml variantlar [T18], naborlar [T17], aksiyalar va bannerlar [T10], promokodlar [T9], rasm va video yuklash [T20]; sayt bazadan o'qiydi | Mijoz saytni o'zi boshqaradi |
+| 2 | Katalog boshqaruvi ✅ (fayl yuklash va saytdagi naborlar qoldi) | Atirlar, 10–100 ml variantlar [T18], naborlar [T17], aksiyalar va bannerlar [T10], promokodlar [T9], rasm va video yuklash [T20]; sayt bazadan o'qiydi | Mijoz saytni o'zi boshqaradi |
 | 3 | To'lovlar | Qisman to'lov [T13], to'lov tarixi; Click/Payme/Uzum; Uzum Nasiya [T12] | Kim qanday to'lagani avtomatik ko'rinadi [T11] |
 | 4 | Yetkazish | BTS integratsiyasi [T14], olib ketilmaganlar ro'yxati [T7], kuryer va olib ketish | Jo'natmalar avtomatik kuzatiladi |
 | 5 | Operator oyligi | Komissiya qoidalari, oylik hisobot [T6] | Oylik avtomatik hisoblanadi |

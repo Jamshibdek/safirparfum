@@ -32,7 +32,9 @@ async function connect(): Promise<DB> {
   if (url) {
     // Supabase pooler (transaction mode) prepared statement'larni qo'llamaydi
     const client = postgres(url, { prepare: false, max: 3 })
-    return drizzlePg(client, { schema }) as unknown as DB
+    const db = drizzlePg(client, { schema }) as unknown as DB
+    await ensureCatalogSeed(db)
+    return db
   }
   const { PGlite } = await import('@electric-sql/pglite')
   const { drizzle } = await import('drizzle-orm/pglite')
@@ -42,6 +44,7 @@ async function connect(): Promise<DB> {
   const client = new PGlite(dir)
   await applyMigrations(s => client.exec(s), s => client.query(s))
   const db = drizzle(client, { schema }) as unknown as DB
+  await ensureCatalogSeed(db)
   await seedDemo(db)
   return db
 }

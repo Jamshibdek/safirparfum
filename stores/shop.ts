@@ -1,10 +1,12 @@
 import { defineStore } from 'pinia'
 import { getProduct, settings } from '~/lib/catalog'
 
+export type PromoInfo = { code: string; type: string; value: number; min: number }
+
 export type CartLine = { slug: string; ml: number; qty: number }
 
 export const useCart = defineStore('cart', {
-  state: () => ({ lines: [] as CartLine[], promo: '' as string }),
+  state: () => ({ lines: [] as CartLine[], promo: '' as string, promoData: null as PromoInfo | null }),
   getters: {
     items: s => s.lines
       .map(l => {
@@ -15,13 +17,14 @@ export const useCart = defineStore('cart', {
       .filter(Boolean) as Array<CartLine & { p: NonNullable<ReturnType<typeof getProduct>>; size: { ml: number; price: number; oldPrice: number | null; stock: number }; total: number }>,
     count(): number { return this.items.reduce((a, i) => a + i.qty, 0) },
     subtotal(): number { return this.items.reduce((a, i) => a + i.total, 0) },
-    promoInfo(): { code: string; type: string; value: number; min: number } | null {
-      return settings.promo.find(p => p.code === this.promo.toUpperCase()) ?? null
+    // promokod serverda tekshiriladi (/api/promo); bu yerda faqat oldindan ko'rsatish uchun
+    promoInfo(): PromoInfo | null {
+      return this.promoData && this.promoData.code === this.promo.toUpperCase() ? this.promoData : null
     },
     discount(): number {
       const p = this.promoInfo
       if (!p || this.subtotal < p.min) return 0
-      return p.type === 'percent' ? Math.round((this.subtotal * p.value) / 100 / 1000) * 1000 : p.value
+      return p.type === 'percent' ? Math.round((this.subtotal * p.value) / 100 / 1000) * 1000 : Math.min(this.subtotal, p.value)
     },
     toFree(): number { return Math.max(0, settings.delivery.freeFrom - this.subtotal) }
   },
@@ -40,7 +43,7 @@ export const useCart = defineStore('cart', {
     remove(slug: string, ml: number) {
       this.lines = this.lines.filter(x => !(x.slug === slug && x.ml === ml))
     },
-    clear() { this.lines = []; this.promo = '' }
+    clear() { this.lines = []; this.promo = ''; this.promoData = null }
   }
 })
 

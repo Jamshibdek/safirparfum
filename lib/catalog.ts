@@ -29,7 +29,7 @@ export type Product = {
 }
 export type Brand = { slug: string; name: string; country: string; sort: number }
 
-export const products = productsJson as Product[]
+export const products: Product[] = [...(productsJson as Product[])]
 export const brands = brandsJson as Brand[]
 export const notes = notesJson as Record<string, Loc>
 export const families = familiesJson as Record<string, Loc>
@@ -42,7 +42,8 @@ export const branches = branchesJson as Array<{ id: number; slug: string; name: 
 export const settings = settingsJson
 
 const brandMap = Object.fromEntries(brands.map(b => [b.slug, b]))
-const bySlug = Object.fromEntries(products.map(p => [p.slug, p]))
+const baseBySlug = Object.fromEntries((productsJson as Product[]).map(p => [p.slug, p]))
+const bySlug: Record<string, Product> = { ...baseBySlug }
 
 export const brandName = (slug: string) => brandMap[slug]?.name ?? slug
 export const getProduct = (slug: string) => bySlug[slug]
@@ -50,8 +51,32 @@ export const minSize = (p: Product) => p.sizes[0]
 export const maxSize = (p: Product) => p.sizes[p.sizes.length - 1]
 export const inStock = (p: Product) => p.sizes.some(s => s.stock > 0)
 
-export const PRICE_MIN = Math.min(...products.map(p => minSize(p).price))
-export const PRICE_MAX = Math.max(...products.map(p => maxSize(p).price))
+export let PRICE_MIN = Math.min(...products.map(p => minSize(p).price))
+export let PRICE_MAX = Math.max(...products.map(p => maxSize(p).price))
+
+// ---------- bazadagi katalog (plugins/catalog.ts) ----------
+export type Bundle = { id: number; slug: string; name: Loc; price: number; oldPrice: number | null; image: string | null; rule: { count: number; ml: number } | null; items: { slug: string; ml: number; qty: number }[] }
+export type CatalogPayload = { v: number; products: Array<string | Product>; hidden: Array<string | Product>; bundles: Bundle[] }
+export const bundles: Bundle[] = []
+let applied: CatalogPayload | null = null
+/** Bazadan kelgan katalogni qo'llaydi: sotuvdagilar ro'yxatga, yashirinlari faqat slug bo'yicha (stock 0). */
+export function applyCatalog(d: CatalogPayload) {
+  if (applied === d) return
+  applied = d
+  const un = (x: string | Product) => (typeof x === 'string' ? baseBySlug[x] : x)
+  const list = d.products.map(un).filter(Boolean) as Product[]
+  const hid = d.hidden.map(un).filter(Boolean) as Product[]
+  if (!list.length) return
+  products.splice(0, products.length, ...list)
+  for (const k of Object.keys(bySlug)) delete bySlug[k]
+  for (const p of hid) bySlug[p.slug] = { ...p, sizes: p.sizes.map(s => ({ ...s, stock: 0 })) }
+  for (const p of list) bySlug[p.slug] = p
+  bundles.splice(0, bundles.length, ...(d.bundles ?? []))
+  PRICE_MIN = Math.min(...products.map(p => minSize(p).price))
+  PRICE_MAX = Math.max(...products.map(p => maxSize(p).price))
+  index = null
+  Object.assign(counts, countAll())
+}
 
 /** Lokalizatsiya qilingan matnni olish. */
 export function useL() {
@@ -160,13 +185,16 @@ export function relatedProducts(p: Product, n = 8) {
     .map(a => a.x)
 }
 
-export const counts = {
-  men: products.filter(p => p.gender === 'men').length,
-  women: products.filter(p => p.gender === 'women').length,
-  unisex: products.filter(p => p.gender === 'unisex').length,
-  sale: products.filter(p => p.discount > 0).length,
-  all: products.length
+function countAll() {
+  return {
+    men: products.filter(p => p.gender === 'men').length,
+    women: products.filter(p => p.gender === 'women').length,
+    unisex: products.filter(p => p.gender === 'unisex').length,
+    sale: products.filter(p => p.discount > 0).length,
+    all: products.length
+  }
 }
+export const counts = countAll()
 
 /** Filtr panelidagi notalar ro'yxati — eng ko'p uchraydiganlari. */
 export const popularNotes = (() => {

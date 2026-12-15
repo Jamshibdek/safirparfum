@@ -13,7 +13,7 @@ const nav = computed(() => [
   { to: '/admin/buyurtmalar', t: 'Buyurtmalar', i: 'bag' },
   { to: '/admin/mijozlar', t: 'Mijozlar', i: 'user' },
   ...(me.value?.role === 'admin'
-    ? [{ to: '/admin/xodimlar', t: 'Xodimlar', i: 'users' }, { to: '/admin/sozlamalar', t: 'Sozlamalar', i: 'gear' }]
+    ? [{ to: '/admin/katalog', t: 'Katalog', i: 'box' }, { to: '/admin/xodimlar', t: 'Xodimlar', i: 'users' }, { to: '/admin/sozlamalar', t: 'Sozlamalar', i: 'gear' }]
     : [{ to: '/admin/oylik', t: 'Oyligim', i: 'coin' }])
 ])
 
