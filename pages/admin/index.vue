@@ -5,6 +5,7 @@ definePageMeta({ layout: false })
 useHead({ title: 'Sefir CRM — kirish', meta: [{ name: 'robots', content: 'noindex, nofollow' }] })
 const { me, load } = useAdmin()
 const state = ref<'loading' | 'login' | 'setup' | 'nodb'>('loading')
+const demo = ref(false)
 const f = reactive({ name: '', login: '', password: '' })
 const err = ref('')
 const busy = ref(false)
@@ -12,6 +13,7 @@ onMounted(async () => {
   try {
     const r = await load()
     if (r.staff) return navigateTo('/admin/navbat')
+    demo.value = !!(r as any).demo
     state.value = !r.dbReady ? 'nodb' : r.needsSetup ? 'setup' : 'login'
   } catch { state.value = 'nodb' }
 })
@@ -41,6 +43,11 @@ async function submit() {
         <label>Parol<input v-model="f.password" type="password" :autocomplete="state === 'setup' ? 'new-password' : 'current-password'" required></label>
         <p v-if="err" class="er">{{ err }}</p>
         <button :disabled="busy">{{ state === 'setup' ? 'Yaratish va kirish' : 'Kirish' }}</button>
+        <div v-if="demo && state === 'login'" class="demo">
+          <b>Demo rejim</b> — ma'lumotlar namunaviy va vaqti-vaqti bilan tozalanadi.
+          <span>Kirish uchun: <code>admin</code> yoki operator <code>dilnoza</code> / <code>jasur</code>, parol <code>demo1234</code></span>
+          <div class="qd"><button type="button" @click="f.login = 'admin'; f.password = 'demo1234'">Admin bo'lib</button><button type="button" @click="f.login = 'dilnoza'; f.password = 'demo1234'">Operator bo'lib</button></div>
+        </div>
       </template>
     </form>
   </div>
@@ -58,4 +65,8 @@ button { height: 46px; border: 0; border-radius: 10px; background: #1E3F8A; colo
 button:disabled { opacity: .6; }
 .er { color: #B3261E; font-size: 13px; margin: 0; }
 .mut { color: #6B7286; margin: 0; }
+.demo { display: grid; gap: 6px; font-size: 13px; color: #3A4560; background: #FFF8E6; border-radius: 10px; padding: 10px 12px; }
+.demo code { background: #fff; padding: 0 4px; border-radius: 4px; }
+.qd { display: flex; gap: 6px; }
+.qd button { height: 34px; flex: 1; background: #fff; color: #14213D; border: 1px solid #D9DCE3; font-size: 13px; }
 </style>

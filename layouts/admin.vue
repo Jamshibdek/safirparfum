@@ -3,6 +3,7 @@
 import { dt } from '~/utils/crm-labels'
 
 const { me, api, load, logout } = useAdmin()
+const demo = useState('adm-demo', () => false)
 const route = useRoute()
 useHead({ title: 'Sefir CRM', meta: [{ name: 'robots', content: 'noindex, nofollow' }], htmlAttrs: { class: 'adm-html' } })
 
@@ -40,7 +41,8 @@ async function poll() {
   } catch { /* tarmoq */ }
 }
 onMounted(async () => {
-  if (!me.value) { const r = await load(); if (!r.staff) return navigateTo('/admin') }
+  const r = await load(); demo.value = !!(r as any).demo
+  if (!r.staff) return navigateTo('/admin')
   if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {})
   poll(); timer = setInterval(poll, 30_000)
 })
@@ -62,7 +64,10 @@ function openRem(r: Rem) { reminders.value = reminders.value.filter(x => x.id !=
         <button class="lo" @click="logout">Chiqish</button>
       </div>
     </aside>
-    <main class="main"><slot /></main>
+    <main class="main">
+      <p v-if="demo" class="demo-bar">Demo rejim: ma'lumotlar namunaviy, haqiqiy baza keyin ulanadi.</p>
+      <slot />
+    </main>
 
     <div class="rems" aria-live="polite">
       <button v-for="r in reminders" :key="r.id" class="rem" @click="openRem(r)">
@@ -91,6 +96,7 @@ html.adm-html, html.adm-html body { background: #F3F4F7; }
 .adm .who .rl { font-size: 12px; color: #8E9AB8; }
 .adm .lo { justify-self: start; margin-top: 6px; background: none; border: 0; color: #F3B802; padding: 0; font-weight: 600; }
 .adm .main { padding: 24px clamp(14px, 3vw, 32px) 40px; min-width: 0; }
+.adm .demo-bar { margin: -8px 0 14px; font-size: 12.5px; color: #8A5A00; background: #FDF0D5; border-radius: 8px; padding: 6px 10px; }
 
 .adm h1 { font-family: var(--f-ui); font-size: 22px; font-weight: 700; margin: 0 0 16px; }
 .adm .card { background: var(--a-card); border: 1px solid var(--a-line); border-radius: 14px; padding: 16px; }
