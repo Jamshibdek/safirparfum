@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Buyurtma rasmiylashtirish (mock). Buyurtma brauzerda saqlanadi; backend kelganda POST /orders ga yuboriladi.
+// Buyurtma rasmiylashtirish → POST /api/orders (CRM'ga tushadi, narx serverda qayta hisoblanadi).
+// Baza ulanmagan bo'lsa (503), oldingidek faqat brauzerda saqlanadi.
 import { branches, settings, brandName, useL } from '~/lib/catalog'
 import { isValidPhone } from '~/utils/text'
 import { useCart } from '~/stores/shop'
@@ -22,6 +23,7 @@ const promoInput = ref(cart.promo)
 const promoMsg = ref<{ ok: boolean; text: string } | null>(null)
 const touched = reactive<Record<string, boolean>>({})
 const sending = ref(false)
+const submitErr = ref('')
 
 const errors = computed(() => {
   const e: Record<string, string> = {}
@@ -56,15 +58,32 @@ async function submit() {
     return
   }
   sending.value = true
-  await new Promise(r => setTimeout(r, 700))
+  submitErr.value = ''
+  let server: { id: string; subtotal: number; discount: number; delivery: number; total: number } | null = null
+  try {
+    server = await $fetch('/api/orders', {
+      method: 'POST',
+      body: {
+        name: form.name.trim(), phone: form.phone, phone2: form.phone2 || undefined,
+        lines: cart.items.map(i => ({ slug: i.slug, ml: i.ml, qty: i.qty })),
+        method: form.method, city: form.city, street: form.street.trim(), note: form.note.trim() || undefined,
+        branch: form.method === 'pickup' ? form.branch : undefined, payment: form.payment, promo: cart.promo || undefined
+      }
+    })
+  } catch (e: any) {
+    if (e?.statusCode && e.statusCode !== 503) {
+      submitErr.value = t('checkout.sendErr'); sending.value = false
+      return
+    }
+  }
   const order = orders.placeOrder({
     lines: cart.items.map(i => ({ slug: i.slug, ml: i.ml, qty: i.qty, name: i.p.name, brand: brandName(i.p.brand), price: i.size.price })),
-    subtotal: cart.subtotal, delivery: shipping.value, discount: cart.discount, total: total.value,
+    subtotal: server?.subtotal ?? cart.subtotal, delivery: server?.delivery ?? shipping.value, discount: server?.discount ?? cart.discount, total: server?.total ?? total.value,
     method: form.method, payment: form.payment,
     customer: { name: form.name.trim(), phone: form.phone, phone2: form.phone2 || undefined },
     address: form.method === 'delivery' ? { city: form.city, street: form.street.trim(), note: form.note.trim() || undefined } : undefined,
     branch: form.method === 'pickup' ? form.branch : undefined
-  })
+  }, server?.id)
   cart.clear()
   navigateTo(lp(`/order/${order.id}`))
 }
@@ -174,6 +193,7 @@ useSeoMeta({ title: () => `${t('checkout.title')} — Sefir Parfum`, robots: 'no
           <div><dt>{{ t('checkout.shipping') }}</dt><dd>{{ shipping ? money(shipping) : t('checkout.free') }}</dd></div>
           <div class="tot"><dt>{{ t('checkout.total') }}</dt><dd>{{ money(total) }}</dd></div>
         </dl>
+        <p v-if="submitErr" class="field-err">{{ submitErr }}</p>
         <button class="btn block big" type="submit" :disabled="sending">{{ sending ? t('common.loading') : `${t('checkout.confirm')} · ${money(total)}` }}</button>
         <p class="fine">{{ t('checkout.agree') }}</p>
         <p class="demo">{{ t('checkout.demo') }}</p>

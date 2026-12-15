@@ -152,6 +152,12 @@ Hammasi 414, 360 va 1280 px'da tekshirilgan, push qilingan va jonli saytda ishla
 
 > **2026-11-24 holati:** mijozga sayt kontenti (34 savol) va admin panel (30 savol) bo'yicha savollar berildi — **`docs/mijoz-savollari.md`** ni o'qing. Javoblar kelguncha namunaviy brend nomlariga tegilmaydi va admin panel qurilmaydi. **2026-12-14:** mijozning 35 ta ovozli xabari matnga aylantirildi — talablar **`docs/mijoz-talablari.md`** da (do'kon + sotuv CRM: operatorlar, qayta qo'ng'iroq, pochta, nasiya, operator oyligi, naborlar). 2026-12-15 da tasdiqlandi; CRM rejasi **`docs/crm-reja.md`** (ochiq savollar bilan). Ish endi asosan bulut sessiyasida (claude.ai/code) olib boriladi: oddiy npm/git ishlatiladi, mahalliy yo'llar (3-bo'lim) u yerda yo'q.
 
+> **2026-12-15 — CRM qurilishi boshlandi (0–1-bosqich tayyor, `main`):**
+> - Backend: `server/db/schema.ts` (Drizzle), `server/api/**`, `server/utils/{db,auth,crm,catalog,password}.ts`. Dev'da baza avtomatik: PGlite (`.data/pglite`, gitignore'da). Prod'da `DATABASE_URL` (Supabase/Neon) va `NUXT_SESSION_SECRET` (32+ belgi) Vercel env'ga qo'yiladi, keyin `DATABASE_URL=... npm run db:migrate`. Sxema o'zgarsa: `npm run db:generate`.
+> - Admin panel: `/admin` (layout `admin`, faqat o'zbekcha, `ssr:false`, noindex). Birinchi kirishda birinchi admin yaratiladi. Sahifalar: navbat (operator ekrani), so'rovlar, buyurtmalar (+karta), mijozlar, xodimlar (komissiya), sozlamalar (5-band: raqamni yashirish, standart o'chiq), oylik.
+> - Sayt: `CallbackForm` → `POST /api/leads`, checkout → `POST /api/orders` (narx/promokod serverda). Baza yo'q bo'lsa 503 → sayt oldingidek localStorage rejimida.
+> - Hali yo'q: katalogni bazaga ko'chirish va boshqarish (2-bosqich), Click/Payme/Uzum va Uzum Nasiya (3), BTS API (4), Telegram bot xabarlari, hisobotlar. Baza ulangach checkout'dagi "Demo rejim" yozuvini olib tashlash kerak.
+
 1. Foydalanuvchi va mijoz yangi tartibni **iPhone'da ko'rib** fikr bildiradi. Tuzatishlar shu fikrga qarab qilinadi.
 2. Mijozdan **haqiqiy narxlar, notalar va tavsiflarni** olib, `REAL` ro'yxatiga kiritish, keyin `npm run data`.
 3. (Ixtiyoriy) Animatsiyalarning 2-bosqichi: research sahifasidagi g'oyalar (pastga qarang).

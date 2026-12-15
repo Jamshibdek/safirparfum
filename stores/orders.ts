@@ -22,9 +22,9 @@ export type Order = {
 export const useOrders = defineStore('orders', {
   state: () => ({ orders: [] as Order[], seq: 1024 }),
   actions: {
-    placeOrder(o: Omit<Order, 'id' | 'createdAt' | 'status'>) {
+    placeOrder(o: Omit<Order, 'id' | 'createdAt' | 'status'>, serverId?: string) {
       this.seq += 1
-      const order: Order = { ...o, id: String(this.seq), createdAt: new Date().toISOString(), status: 'new' }
+      const order: Order = { ...o, id: serverId ?? String(this.seq), createdAt: new Date().toISOString(), status: 'new' }
       this.orders = [order, ...this.orders].slice(0, 20)
       return order
     }

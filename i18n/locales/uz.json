@@ -113,6 +113,7 @@
     "remove": "O'chirish"
   },
   "checkout": {
+    "sendErr": "Buyurtmani yuborib bo'lmadi. Ma'lumotlarni tekshirib, qayta urinib ko'ring yoki bizga qo'ng'iroq qiling.",
     "title": "Buyurtma rasmiylashtirish",
     "contact": "Aloqa",
     "fio": "F.I.O.",

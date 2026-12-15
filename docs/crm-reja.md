@@ -1,6 +1,6 @@
 # Sefir Parfum — CRM va backend rejasi
 
-> Holat: **2026-12-15**, qoralama. Manba: `docs/mijoz-talablari.md` (22 band, 2026-12-15 da tasdiqlangan).
+> Holat: **2026-12-15**. **0 va 1-bosqich kodi yozildi** (mahalliy bazada sinovdan o'tdi; prod baza hali ulanmagan). Manba: `docs/mijoz-talablari.md` (22 band, 2026-12-15 da tasdiqlangan).
 > Bandlarga havola: **[T5]** = talablar faylidagi 5-band.
 > Bu reja **qurishdan oldin** foydalanuvchi bilan kelishiladi. Pastdagi "Ochiq savollar" bo'limiga qarang.
 

@@ -1,14 +1,22 @@
 <script setup lang="ts">
-// Qo'ng'iroq buyurtmasi. Backend kelguncha faqat ekranda tasdiq ko'rsatiladi (POST /leads ga ulanadi).
+// Qo'ng'iroq buyurtmasi → POST /api/leads (CRM navbatiga tushadi). Baza ulanmagan bo'lsa ham mijozga tasdiq ko'rsatiladi.
 import { isValidPhone } from '~/utils/text'
 const { t } = useI18n()
 const name = ref('')
 const phone = ref('')
 const err = ref('')
 const done = ref(false)
-function submit() {
+const busy = ref(false)
+async function submit() {
   if (!isValidPhone(phone.value)) { err.value = t('form.badPhone'); return }
-  err.value = ''
+  err.value = ''; busy.value = true
+  try {
+    await $fetch('/api/leads', { method: 'POST', body: { name: name.value, phone: phone.value, source: 'site_callback' } })
+  } catch (e: any) {
+    if (e?.statusCode === 400) { err.value = t('form.badPhone'); busy.value = false; return }
+    // 503 (baza hali ulanmagan) yoki tarmoq — mijozni to'xtatmaymiz
+  }
+  busy.value = false
   done.value = true
 }
 </script>
@@ -28,7 +36,7 @@ function submit() {
         <input v-model="name" class="input" :placeholder="t('form.nameOpt')" autocomplete="given-name" :aria-label="t('form.nameOpt')">
         <PhoneInput v-model="phone" :err="!!err" :aria-label="t('form.phone')" />
         <p v-if="err" class="field-err">{{ err }}</p>
-        <button class="btn block" type="submit"><Icon name="phone" :size="17" />{{ t('home.callBtn') }}</button>
+        <button class="btn block" type="submit" :disabled="busy"><Icon name="phone" :size="17" />{{ t('home.callBtn') }}</button>
       </form>
       <div v-else class="ok"><Icon name="check" :size="28" /><p>{{ t('home.callDone') }}</p></div>
     </Transition>

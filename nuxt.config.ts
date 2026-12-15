@@ -57,6 +57,9 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    // CRM / admin panel: faqat klientda, qidiruv tizimlariga yopiq
+    '/admin/**': { ssr: false, headers: { 'x-robots-tag': 'noindex, nofollow' } },
+    '/admin': { ssr: false, headers: { 'x-robots-tag': 'noindex, nofollow' } },
     '/checkout': { ssr: false },
     '/order/**': { ssr: false },
     '/wishlist': { ssr: false },
